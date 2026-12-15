@@ -1,0 +1,20 @@
+{
+  "name": "filament-ua",
+  "private": true,
+  "description": "Агрегатор цін на філамент для 3D-друку в Україні",
+  "workspaces": [
+    "scraper",
+    "web"
+  ],
+  "scripts": {
+    "scrape": "npm run scrape -w scraper",
+    "export": "npm run export -w scraper",
+    "test": "npm test -w scraper",
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "update": "npm run scrape && npm run export && npm run build"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

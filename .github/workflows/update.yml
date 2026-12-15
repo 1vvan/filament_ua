@@ -1,0 +1,80 @@
+name: Оновлення цін і деплой
+
+on:
+  schedule:
+    # 06:00 і 18:00 за Києвом (UTC+2 взимку; влітку буде 07:00 / 19:00)
+    - cron: '0 4,16 * * *'
+  workflow_dispatch:
+    inputs:
+      shops:
+        description: 'Лише ці магазини (через кому), порожньо — всі'
+        required: false
+  push:
+    branches: [main]
+    paths: ['web/**', 'scraper/src/export.ts', '.github/workflows/update.yml']
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      BOT_INFO_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Тести нормалізації
+        run: npm test
+
+      - name: Парсинг магазинів
+        # При push лише перебудовуємо сайт зі свіжих даних БД
+        if: github.event_name != 'push'
+        env:
+          SHOPS: ${{ inputs.shops }}
+        run: npm run scrape
+
+      - name: Експорт даних для сайту
+        run: npm run export
+
+      - name: Збірка сайту
+        run: npm run build
+
+      - name: Створити проєкт Cloudflare Pages (якщо ще немає)
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ vars.CF_PAGES_PROJECT || 'filament-ua' }} --production-branch=main
+
+      - name: Деплой на Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/dist --project-name=${{ vars.CF_PAGES_PROJECT || 'filament-ua' }} --branch=main
+
+      - name: Коміт статусу (журнал + keepalive для cron)
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "filament-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/status.json
+          git diff --cached --quiet || git commit -m "data: оновлення $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push

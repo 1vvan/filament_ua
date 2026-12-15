@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadCatalog } from '../lib/data';
+import { uah } from '../lib/format';
+
+const { products } = loadCatalog();
+const minPpk = (m: string) => {
+  const ps = products.filter((p) => p.material === m && p.inStock).map((p) => p.minPricePerKg);
+  return ps.length ? Math.min(...ps) : null;
+};
+
+const MATERIALS = [
+  {
+    id: 'pla', name: 'PLA', level: 1, nozzle: '190–220 °C', bed: '0–60 °C', enclosure: 'Не потрібна',
+    pros: ['Найпростіший у друці', 'Майже не дає усадки', 'Без різкого запаху', 'Величезний вибір кольорів і ефектів'],
+    cons: ['Розм’якшується вже від ~55 °C', 'Крихкий при ударі', 'Не для вулиці та авто'],
+    use: 'Прототипи, декор, фігурки, макети, навчання.',
+  },
+  {
+    id: 'plaplus', name: 'PLA+', level: 1, nozzle: '200–230 °C', bed: '50–60 °C', enclosure: 'Не потрібна',
+    pros: ['Міцніший і менш крихкий за PLA', 'Так само легко друкується'],
+    cons: ['Склад залежить від виробника', 'Термостійкість як у PLA'],
+    use: 'Функціональні деталі без нагріву, кріплення, корпуси.',
+  },
+  {
+    id: 'petg', name: 'PETG', level: 2, nozzle: '220–250 °C', bed: '70–85 °C', enclosure: 'Не потрібна',
+    pros: ['Міцний і трохи гнучкий', 'Термостійкість до ~75 °C', 'Стійкий до води та хімії', 'Харчово-безпечні марки'],
+    cons: ['Може тягнути «павутину»', 'Сильно липне до PEI — потрібен розділювач'],
+    use: 'Механічні деталі, ємності, вуличні вироби, кріплення.',
+  },
+  {
+    id: 'abs', name: 'ABS', level: 3, nozzle: '230–260 °C', bed: '95–110 °C', enclosure: 'Бажана',
+    pros: ['Термостійкість до ~95 °C', 'Ударостійкий', 'Добре шліфується, клеїться, згладжується ацетоном'],
+    cons: ['Сильна усадка і деламінація', 'Запах і шкідливі випари — потрібна вентиляція'],
+    use: 'Корпуси електроніки, деталі авто в салоні, інструменти.',
+  },
+  {
+    id: 'asa', name: 'ASA', level: 3, nozzle: '240–260 °C', bed: '90–110 °C', enclosure: 'Бажана',
+    pros: ['Як ABS, але стійкий до УФ і погоди', 'Не жовтіє на сонці'],
+    cons: ['Усадка, потрібна закрита камера', 'Випари при друку'],
+    use: 'Вуличні деталі, автомобільні запчастини зовні, садові вироби.',
+  },
+  {
+    id: 'tpu', name: 'TPU', level: 3, nozzle: '210–240 °C', bed: '30–60 °C', enclosure: 'Не потрібна',
+    pros: ['Гнучкий і еластичний (твердість 85A–98A)', 'Дуже зносостійкий'],
+    cons: ['Друкується повільно', 'Складно з боуденом — краще директ-екструдер'],
+    use: 'Чохли, прокладки, амортизатори, колеса, ремінці.',
+  },
+  {
+    id: 'pa', name: 'PA (нейлон)', level: 4, nozzle: '250–290 °C', bed: '70–100 °C', enclosure: 'Потрібна',
+    pros: ['Дуже міцний і зносостійкий', 'Низьке тертя', 'З карбоном (PA-CF) — жорсткий і термостійкий'],
+    cons: ['Сильно вбирає вологу — обов’язково сушити', 'Абразивні марки (CF/GF) потребують загартованого сопла'],
+    use: 'Шестерні, втулки, інженерні та навантажені деталі.',
+  },
+  {
+    id: 'pc', name: 'PC (полікарбонат)', level: 4, nozzle: '260–300 °C', bed: '100–120 °C', enclosure: 'Потрібна',
+    pros: ['Найвища міцність і ударостійкість серед поширених', 'Термостійкість понад 110 °C', 'Буває прозорим'],
+    cons: ['Висока температура друку', 'Усадка і вимогливість до сушки'],
+    use: 'Деталі під навантаженням і нагрівом, захисні елементи.',
+  },
+];
+---
+
+<Base title="Матеріали для 3D-друку: PLA, PETG, ABS, TPU — Філамент.ua" description="Порівняння пластиків для 3D-друку: температури, властивості, для чого підходять і скільки коштують в Україні." active="materials">
+  <section class="pt-10 pb-8">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Який пластик обрати</h1>
+    <p class="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
+      Короткий довідник популярних матеріалів для FDM-друку. Температури орієнтовні — завжди звіряйтеся з рекомендаціями виробника на котушці.
+    </p>
+  </section>
+
+  <div class="card mb-8 overflow-x-auto">
+    <table class="w-full min-w-[640px] text-sm">
+      <thead class="text-left text-xs tracking-wider text-zinc-500 uppercase">
+        <tr class="border-b border-zinc-100 dark:border-zinc-800">
+          <th class="px-5 py-3">Матеріал</th><th class="px-5 py-3">Складність</th><th class="px-5 py-3">Сопло</th><th class="px-5 py-3">Стіл</th><th class="px-5 py-3">Камера</th><th class="px-5 py-3 text-right">Ціна від</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800">
+        {
+          MATERIALS.map((m) => {
+            const key = m.name.split(' ')[0];
+            const price = minPpk(key);
+            return (
+              <tr>
+                <td class="px-5 py-3 font-semibold"><a href={`#${m.id}`} class="hover:text-accent-600">{m.name}</a></td>
+                <td class="px-5 py-3">
+                  <span class="flex gap-1" aria-label={`Складність ${m.level} з 4`}>
+                    {[1, 2, 3, 4].map((i) => <span class:list={['h-1.5 w-5 rounded-full', i <= m.level ? 'bg-accent-500' : 'bg-zinc-200 dark:bg-zinc-800']} />)}
+                  </span>
+                </td>
+                <td class="px-5 py-3 whitespace-nowrap">{m.nozzle}</td>
+                <td class="px-5 py-3 whitespace-nowrap">{m.bed}</td>
+                <td class="px-5 py-3">{m.enclosure}</td>
+                <td class="px-5 py-3 text-right whitespace-nowrap">{price ? <a href={`/?mat=${encodeURIComponent(key)}`} class="font-semibold text-accent-600 hover:underline">{uah(price)}/кг</a> : '—'}</td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    {
+      MATERIALS.map((m) => {
+        const key = m.name.split(' ')[0];
+        return (
+          <article id={m.id} class="card scroll-mt-24 p-6">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-xl font-bold">{m.name}</h2>
+              <a href={`/?mat=${encodeURIComponent(key)}`} class="text-sm font-medium text-accent-600 hover:underline">Дивитися ціни →</a>
+            </div>
+            <p class="mt-2 text-zinc-600 dark:text-zinc-400">{m.use}</p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <ul class="space-y-1.5 text-sm">
+                {m.pros.map((x) => <li class="flex gap-2"><span class="text-emerald-500">+</span>{x}</li>)}
+              </ul>
+              <ul class="space-y-1.5 text-sm">
+                {m.cons.map((x) => <li class="flex gap-2"><span class="text-red-500">−</span>{x}</li>)}
+              </ul>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</Base>

@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Catalog from '../components/Catalog';
+import { loadCatalog } from '../lib/data';
+import { plural } from '../lib/format';
+
+const { products, shops } = loadCatalog();
+const activeShops = shops.filter((s) => s.status === 'ok').length;
+const offers = products.reduce((n, p) => n + p.offers.length, 0);
+const cheapestPla = products.filter((p) => p.material === 'PLA' && p.inStock && p.weightG >= 1000).reduce((m, p) => Math.min(m, p.minPricePerKg), Infinity);
+---
+
+<Base title="Філамент.ua — ціни на пластик для 3D-друку в Україні" active="catalog">
+  <section class="relative overflow-hidden pt-10 pb-8 sm:pt-14">
+    <div class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-accent-500/15 blur-3xl dark:bg-accent-500/10"></div>
+    <h1 class="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+      Найдешевший філамент <span class="bg-gradient-to-r from-accent-500 to-rose-500 bg-clip-text text-transparent">в усіх магазинах</span> України
+    </h1>
+    <p class="mt-4 max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-400">
+      Порівнюйте ціни за кілограм на PLA, PETG, ABS, TPU та інженерні пластики. Дані оновлюються двічі на день.
+    </p>
+    <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4">
+      <div>
+        <dt class="text-sm text-zinc-500">Товарів</dt>
+        <dd class="text-2xl font-bold">{products.length.toLocaleString('uk-UA')}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-zinc-500">Пропозицій</dt>
+        <dd class="text-2xl font-bold">{offers.toLocaleString('uk-UA')}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-zinc-500">{plural(activeShops, 'Магазин', 'Магазини', 'Магазинів')}</dt>
+        <dd class="text-2xl font-bold">{activeShops}</dd>
+      </div>
+      {
+        Number.isFinite(cheapestPla) && (
+          <div>
+            <dt class="text-sm text-zinc-500">PLA від</dt>
+            <dd class="text-2xl font-bold">
+              {cheapestPla} ₴<span class="text-base font-medium text-zinc-400">/кг</span>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+  </section>
+
+  <Catalog client:load />
+</Base>

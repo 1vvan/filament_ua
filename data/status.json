@@ -1,0 +1,127 @@
+{
+  "generatedAt": "2026-12-15T10:01:03.444Z",
+  "products": 1699,
+  "offers": 1775,
+  "shops": {
+    "3dprostir": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3d4u": {
+      "status": "ok",
+      "offers": 168
+    },
+    "3dbro": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3ddevice": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3dreams": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3dtrade": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3dway": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "3dplast": {
+      "status": "ok",
+      "offers": 82
+    },
+    "artline": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "boze": {
+      "status": "ok",
+      "offers": 31
+    },
+    "brain": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "dasplast": {
+      "status": "pending",
+      "offers": 0
+    },
+    "filamentshop": {
+      "status": "ok",
+      "offers": 29
+    },
+    "lbl": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "mechlab3d": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "monofilament": {
+      "status": "ok",
+      "offers": 234
+    },
+    "nytka": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "plexiwire": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "polydream": {
+      "status": "ok",
+      "offers": 105
+    },
+    "royal3d": {
+      "status": "ok",
+      "offers": 100
+    },
+    "rozetka": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "sunlu3d": {
+      "status": "ok",
+      "offers": 136
+    },
+    "skywire": {
+      "status": "ok",
+      "offers": 144
+    },
+    "techfil": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "tiraplast": {
+      "status": "ok",
+      "offers": 136
+    },
+    "u3df": {
+      "status": "pending",
+      "offers": 0
+    },
+    "ua3d": {
+      "status": "ok",
+      "offers": 622
+    },
+    "ukr3d": {
+      "status": "disabled",
+      "offers": 0
+    },
+    "esunua": {
+      "status": "ok",
+      "offers": 47
+    },
+    "fainyi": {
+      "status": "error",
+      "offers": 0
+    }
+  }
+}
