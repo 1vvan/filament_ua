@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "scrape": "npm run scrape -w scraper",
+    "scrape:local": "npm run scrape -w scraper -- --local-only",
     "export": "npm run export -w scraper",
     "test": "npm test -w scraper",
     "dev": "npm run dev -w web",

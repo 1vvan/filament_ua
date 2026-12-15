@@ -41,7 +41,17 @@ async function main() {
   const run = await db.execute({ sql: 'INSERT INTO runs (started_at) VALUES (?)', args: [now] });
   const stats: Record<string, unknown> = {};
 
-  const shops = SHOPS.filter((s) => (only.length ? only.includes(s.id) : true));
+  // У CI (GitHub, IP дата-центру) пропускаємо магазини, які пускають лише українські IP
+  const inCloud = !!process.env.CI && process.env.SCRAPER_LOCATION !== 'ua';
+  const localOnlyRun = process.argv.includes('--local-only');
+  const shops = SHOPS.filter((s) => (only.length ? only.includes(s.id) : true)).filter((s) => {
+    if (localOnlyRun) return !!s.localOnly;
+    if (inCloud && s.localOnly) {
+      console.log(`[${s.id}] пропущено в CI: ${s.localOnly}`);
+      return false;
+    }
+    return true;
+  });
 
   // Реєстр магазинів (включно з вимкненими — для сторінки статусу)
   for (const s of SHOPS) {

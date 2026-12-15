@@ -56,7 +56,9 @@ async function main() {
   }));
   const shopIds = new Set(shops.map((s) => s.id));
 
-  const rows = (await db.execute('SELECT * FROM offers WHERE active = 1')).rows as unknown as OfferRow[];
+  // Пропозиції, які не оновлювались понад 3 доби (магазин недоступний), не показуємо
+  const freshSince = new Date(Date.now() - 3 * 864e5).toISOString();
+  const rows = (await db.execute({ sql: 'SELECT * FROM offers WHERE active = 1 AND last_seen >= ?', args: [freshSince] })).rows as unknown as OfferRow[];
 
   // Ціна тиждень тому (для «знижок»)
   const weekAgo = kyivDay(new Date(Date.now() - 7 * 864e5));

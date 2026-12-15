@@ -14,7 +14,7 @@ import type { ShopConfig } from './types.js';
  */
 export const SHOPS: ShopConfig[] = [
   // ── Українські виробники ──────────────────────────────────────────────
-  { id: 'skywire', name: 'SkyWire', url: 'https://skywire.com.ua', city: 'Львів', platform: 'woocommerce', defaultBrand: 'SkyWire' },
+  { id: 'skywire', name: 'SkyWire', url: 'https://skywire.com.ua', city: 'Львів', platform: 'woocommerce', localOnly: 'сайт не приймає зʼєднання з-за кордону', defaultBrand: 'SkyWire' },
   { id: 'tiraplast', name: 'Tiraplast', url: 'https://tiraplast.com.ua', city: 'Київ', platform: 'woocommerce', defaultBrand: 'Tiraplast' },
   { id: 'mechlab3d', name: 'MechLab 3D', url: 'https://www.mechlab3d.com.ua', city: 'Житомир', platform: 'woocommerce', defaultBrand: 'MechLab', disabled: 'на сайті немає каталогу з цінами (Store API порожній)' },
   {
@@ -78,14 +78,14 @@ export const SHOPS: ShopConfig[] = [
     sitemap: 'https://sunlu3d.com.ua/sitemap.xml', productUrl: /^https:\/\/sunlu3d\.com\.ua\/filament\/[^/]+\/$/,
   },
   {
-    id: 'esunua', name: 'eSUN Україна', url: 'https://esunua.com', platform: 'jsonld', defaultBrand: 'eSUN',
+    id: 'esunua', name: 'eSUN Україна', url: 'https://esunua.com', platform: 'jsonld', localOnly: 'Cloudflare блокує IP дата-центрів', defaultBrand: 'eSUN',
     sitemap: 'https://esunua.com/sitemap.xml', productUrl: /^https:\/\/esunua\.com\/(?!ru\/)(?:uk\/)?products\//,
   },
 
   // ── Мультибрендові 3D-магазини ────────────────────────────────────────
   { id: 'ua3d', name: 'UA3D', url: 'https://ua3d.com.ua', city: 'Київ', platform: 'woocommerce', wcCategory: 'filamenty-dlya-3d-druku' },
   {
-    id: '3d4u', name: '3D4U', url: 'https://3d4u.com.ua', city: 'Київ', platform: 'jsonld',
+    id: '3d4u', name: '3D4U', url: 'https://3d4u.com.ua', city: 'Київ', platform: 'jsonld', localOnly: 'Cloudflare блокує IP дата-центрів',
     sitemap: 'https://3d4u.com.ua/sitemap.xml', productUrl: /\/uk\/.*filament.*\/p\d+$|\/uk\/(pla|petg|abs|asa|tpu|pa|pc)[^/]*\/p\d+$/i,
   },
   { id: '3dreams', name: '3DREAMS', url: 'https://3dreams.com.ua', city: 'Київ', platform: 'woocommerce', disabled: 'Store API віддає HTML — перевірити' },

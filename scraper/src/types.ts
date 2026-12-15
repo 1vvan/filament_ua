@@ -57,6 +57,11 @@ export interface ShopConfig {
   wcCategory?: string;
   /** Пауза між запитами, мс (мінімум; robots.txt Crawl-delay має пріоритет) */
   delayMs?: number;
+  /**
+   * Парсити лише з українського IP (локальний комп'ютер / self-hosted runner):
+   * сайт блокує дата-центри GitHub. У CI такий магазин пропускається.
+   */
+  localOnly?: string;
   /** Магазин вимкнено (причина) */
   disabled?: string;
 }
