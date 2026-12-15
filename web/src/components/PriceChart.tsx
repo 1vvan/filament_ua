@@ -78,6 +78,9 @@ export default function PriceChart({ productKey, shard }: Props) {
         </defs>
         <path d={geo.area} fill="url(#pc-fill)" />
         <path d={geo.line} fill="none" stroke="var(--color-accent-500)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {hover === null && (
+          <circle cx={geo.x(points.length - 1)} cy={geo.y(points[points.length - 1][1])} r="4.5" fill="var(--color-accent-500)" stroke="white" strokeWidth="2" />
+        )}
         {hover !== null && (
           <g>
             <line x1={geo.x(hover)} x2={geo.x(hover)} y1={P.t} y2={H - P.b} stroke="currentColor" strokeOpacity="0.2" strokeDasharray="3 3" />

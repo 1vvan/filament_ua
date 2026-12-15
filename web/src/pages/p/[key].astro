@@ -57,7 +57,7 @@ const ld = {
 };
 ---
 
-<Base title={title} description={description} active="catalog">
+<Base title={title} description={description} active="catalog" back>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <nav class="pt-6 text-sm text-zinc-500">
     <a href="/" class="hover:text-zinc-900 dark:hover:text-white">Каталог</a>
@@ -65,11 +65,11 @@ const ld = {
     <a href={`/?mat=${encodeURIComponent(p.material)}`} class="hover:text-zinc-900 dark:hover:text-white">{p.material}</a>
   </nav>
 
-  <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
-    <div class="space-y-6">
-      <section class="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
+  <div class="mt-4 grid grid-cols-1 gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="min-w-0 space-y-4 sm:space-y-6">
+      <section class="card flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
         <div class="relative shrink-0">
-          <Spool hex={p.colorHex} tags={p.tags} className="size-36 sm:size-44" />
+          <Spool hex={p.colorHex} tags={p.tags} className="size-28 sm:size-44" />
           {p.image && <img src={p.image} alt="" loading="lazy" referrerpolicy="no-referrer" class="absolute -right-3 -bottom-3 size-20 rounded-2xl border-4 border-white bg-white object-cover shadow-lg dark:border-zinc-900" onerror="this.remove()" />}
         </div>
         <div class="min-w-0">
@@ -88,14 +88,14 @@ const ld = {
       </section>
 
       <section class="card overflow-hidden">
-        <h2 class="px-6 pt-5 pb-3 text-lg font-bold">Ціни в магазинах</h2>
+        <h2 class="px-5 pt-5 pb-3 text-lg font-bold sm:px-6">Ціни в магазинах</h2>
         <ul class="divide-y divide-zinc-100 dark:divide-zinc-800">
           {
             offers.map((o, i) => {
               const s = shopById.get(o.shop);
               return (
-                <li class:list={['flex items-center gap-4 px-6 py-4', !o.inStock && 'opacity-55']}>
-                  <div class="min-w-0 flex-1">
+                <li class:list={['flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:flex-nowrap sm:px-6', !o.inStock && 'opacity-55']}>
+                  <div class="min-w-0 basis-full sm:flex-1 sm:basis-0">
                     <div class="flex items-center gap-2 font-semibold">
                       {s?.name ?? o.shop}
                       {i === 0 && o.inStock && offers.length > 1 && <span class="rounded-md bg-accent-500 px-1.5 py-0.5 text-[11px] font-bold text-white uppercase">Найдешевше</span>}
@@ -105,7 +105,7 @@ const ld = {
                       {o.title}
                     </div>
                   </div>
-                  <div class="text-right">
+                  <div class="mr-auto sm:mr-0 sm:text-right">
                     <div class="font-bold whitespace-nowrap">{uah(o.price)}</div>
                     {o.oldPrice && <div class="text-xs text-zinc-400 line-through">{uah(o.oldPrice)}</div>}
                     <div class:list={['text-xs', o.inStock ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500']}>{o.inStock ? 'В наявності' : 'Немає'}</div>
@@ -119,17 +119,17 @@ const ld = {
             })
           }
         </ul>
-        <p class="border-t border-zinc-100 px-6 py-3 text-xs text-zinc-500 dark:border-zinc-800">Оновлено {dateTime(generatedAt)}. Ціни можуть відрізнятися — перевіряйте на сайті магазину.</p>
+        <p class="border-t border-zinc-100 px-5 py-3 sm:px-6 text-xs text-zinc-500 dark:border-zinc-800">Оновлено {dateTime(generatedAt)}. Ціни можуть відрізнятися — перевіряйте на сайті магазину.</p>
       </section>
 
-      <section class="card p-6">
+      <section class="card p-5 sm:p-6">
         <h2 class="mb-4 text-lg font-bold">Історія мінімальної ціни</h2>
         <PriceChart client:visible productKey={p.key} shard={p.hs} />
       </section>
     </div>
 
-    <aside class="space-y-6">
-      <section class="card p-6">
+    <aside class="min-w-0 space-y-4 sm:space-y-6">
+      <section class="card p-5 sm:p-6">
         <h2 class="mb-3 text-lg font-bold">Характеристики</h2>
         <dl class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
           {
@@ -148,7 +148,7 @@ const ld = {
 
       {
         similar.length > 0 && (
-          <section class="card p-6">
+          <section class="card p-5 sm:p-6">
             <h2 class="mb-4 text-lg font-bold">Інші кольори</h2>
             <ul class="grid grid-cols-4 gap-3">
               {similar.map((s) => (

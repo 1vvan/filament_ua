@@ -251,7 +251,7 @@ export default function Catalog() {
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
       {/* Фільтри: сайдбар на десктопі */}
       <aside className="hidden lg:block">
         <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-2 pb-8 [scrollbar-width:thin]">
@@ -264,7 +264,7 @@ export default function Catalog() {
         </div>
       </aside>
 
-      <section>
+      <section className="min-w-0">
         {/* Пошук і сортування */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -272,13 +272,13 @@ export default function Catalog() {
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <input className="input !py-3 pl-10 text-base" type="search" placeholder="Пошук: PETG чорний, Bambu Lab, шовк…" value={f.q} onChange={(e) => set('q', e.target.value)} />
+            <input className="input !py-3 pl-10 text-base" type="search" placeholder="Пошук: PETG чорний, Bambu, шовк…" value={f.q} onChange={(e) => set('q', e.target.value)} />
           </div>
-          <div className="flex gap-2">
-            <button className="btn flex-1 border border-zinc-200 bg-white lg:hidden dark:border-zinc-800 dark:bg-zinc-900" onClick={() => setSheet(true)}>
+          <div className="grid grid-cols-2 gap-2 sm:flex lg:block">
+            <button className="btn min-w-0 border border-zinc-200 bg-white lg:hidden dark:border-zinc-800 dark:bg-zinc-900" onClick={() => setSheet(true)}>
               Фільтри{activeCount > 0 && <span className="rounded-full bg-accent-500 px-1.5 text-xs text-white">{activeCount}</span>}
             </button>
-            <select className="input !w-auto flex-1 cursor-pointer sm:flex-none" value={f.sort} onChange={(e) => set('sort', e.target.value as Sort)} aria-label="Сортування">
+            <select className="input min-w-0 cursor-pointer sm:!w-auto" value={f.sort} onChange={(e) => set('sort', e.target.value as Sort)} aria-label="Сортування">
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
@@ -353,7 +353,7 @@ export default function Catalog() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-5">{filtersPanel}</div>
-            <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
+            <div className="border-t border-zinc-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-zinc-800">
               <button className="btn btn-primary w-full !py-3.5 text-base" onClick={() => setSheet(false)}>
                 Показати {results.length} {plural(results.length, 'товар', 'товари', 'товарів')}
               </button>

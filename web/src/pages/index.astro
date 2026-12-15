@@ -11,32 +11,32 @@ const cheapestPla = products.filter((p) => p.material === 'PLA' && p.inStock && 
 ---
 
 <Base title="Філамент.ua — ціни на пластик для 3D-друку в Україні" active="catalog">
-  <section class="relative overflow-hidden pt-10 pb-8 sm:pt-14">
+  <section class="relative overflow-hidden pt-6 pb-6 sm:pt-14 sm:pb-8">
     <div class="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-accent-500/15 blur-3xl dark:bg-accent-500/10"></div>
-    <h1 class="max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+    <h1 class="max-w-3xl text-[26px] leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
       Найдешевший філамент <span class="bg-gradient-to-r from-accent-500 to-rose-500 bg-clip-text text-transparent">в усіх магазинах</span> України
     </h1>
-    <p class="mt-4 max-w-2xl text-base text-zinc-600 sm:text-lg dark:text-zinc-400">
+    <p class="mt-3 max-w-2xl text-[15px] text-zinc-600 sm:mt-4 sm:text-lg dark:text-zinc-400">
       Порівнюйте ціни за кілограм на PLA, PETG, ABS, TPU та інженерні пластики. Дані оновлюються двічі на день.
     </p>
-    <dl class="mt-7 flex flex-wrap gap-x-10 gap-y-4">
+    <dl class="mt-5 grid grid-cols-4 gap-2 sm:mt-7 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4">
       <div>
-        <dt class="text-sm text-zinc-500">Товарів</dt>
-        <dd class="text-2xl font-bold">{products.length.toLocaleString('uk-UA')}</dd>
+        <dt class="text-xs text-zinc-500 sm:text-sm">Товарів</dt>
+        <dd class="text-lg font-bold whitespace-nowrap sm:text-2xl">{products.length.toLocaleString('uk-UA')}</dd>
       </div>
       <div>
-        <dt class="text-sm text-zinc-500">Пропозицій</dt>
-        <dd class="text-2xl font-bold">{offers.toLocaleString('uk-UA')}</dd>
+        <dt class="text-xs text-zinc-500 sm:text-sm">Пропозицій</dt>
+        <dd class="text-lg font-bold whitespace-nowrap sm:text-2xl">{offers.toLocaleString('uk-UA')}</dd>
       </div>
       <div>
-        <dt class="text-sm text-zinc-500">{plural(activeShops, 'Магазин', 'Магазини', 'Магазинів')}</dt>
-        <dd class="text-2xl font-bold">{activeShops}</dd>
+        <dt class="text-xs text-zinc-500 sm:text-sm">{plural(activeShops, 'Магазин', 'Магазини', 'Магазинів')}</dt>
+        <dd class="text-lg font-bold whitespace-nowrap sm:text-2xl">{activeShops}</dd>
       </div>
       {
         Number.isFinite(cheapestPla) && (
           <div>
-            <dt class="text-sm text-zinc-500">PLA від</dt>
-            <dd class="text-2xl font-bold">
+            <dt class="text-xs text-zinc-500 sm:text-sm">PLA від</dt>
+            <dd class="text-lg font-bold whitespace-nowrap sm:text-2xl">
               {cheapestPla} ₴<span class="text-base font-medium text-zinc-400">/кг</span>
             </dd>
           </div>
