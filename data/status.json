@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-15T10:01:03.444Z",
-  "products": 1699,
-  "offers": 1775,
+  "generatedAt": "2026-12-15T10:53:11.887Z",
+  "products": 1393,
+  "offers": 1469,
   "shops": {
     "3dprostir": {
       "status": "disabled",
       "offers": 0
     },
     "3d4u": {
-      "status": "ok",
-      "offers": 168
+      "status": "blocked",
+      "offers": 0
     },
     "3dbro": {
       "status": "disabled",
@@ -33,7 +33,7 @@
     },
     "3dplast": {
       "status": "ok",
-      "offers": 82
+      "offers": 74
     },
     "artline": {
       "status": "disabled",
@@ -48,8 +48,8 @@
       "offers": 0
     },
     "dasplast": {
-      "status": "pending",
-      "offers": 0
+      "status": "ok",
+      "offers": 24
     },
     "filamentshop": {
       "status": "ok",
@@ -65,7 +65,7 @@
     },
     "monofilament": {
       "status": "ok",
-      "offers": 234
+      "offers": 224
     },
     "nytka": {
       "status": "disabled",
@@ -92,8 +92,8 @@
       "offers": 136
     },
     "skywire": {
-      "status": "ok",
-      "offers": 144
+      "status": "error",
+      "offers": 0
     },
     "techfil": {
       "status": "disabled",
@@ -101,11 +101,11 @@
     },
     "tiraplast": {
       "status": "ok",
-      "offers": 136
+      "offers": 120
     },
     "u3df": {
-      "status": "pending",
-      "offers": 0
+      "status": "ok",
+      "offers": 60
     },
     "ua3d": {
       "status": "ok",
@@ -116,12 +116,12 @@
       "offers": 0
     },
     "esunua": {
-      "status": "ok",
-      "offers": 47
+      "status": "blocked",
+      "offers": 0
     },
     "fainyi": {
-      "status": "error",
-      "offers": 0
+      "status": "ok",
+      "offers": 3
     }
   }
 }
