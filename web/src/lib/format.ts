@@ -5,6 +5,9 @@ export const weight = (g: number) => (g >= 1000 ? `${+(g / 1000).toFixed(2)} ÐºÐ
 export const dateTime = (iso: string) =>
   new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
 
+export const shortDate = (ymd: string) =>
+  new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ymd + 'T12:00:00'));
+
 export const plural = (n: number, one: string, few: string, many: string) => {
   const m10 = n % 10;
   const m100 = n % 100;

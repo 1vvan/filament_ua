@@ -1,0 +1,46 @@
+---
+import { shortDate } from '../lib/format';
+import type { Review } from '../lib/types';
+
+interface Props {
+  r: Review;
+  shop: string;
+  themes: Record<string, { pos: string; neg: string }>;
+}
+const { r, shop, themes } = Astro.props;
+const LIMIT = 600;
+const long = r.text.length > LIMIT;
+const text = long ? r.text.slice(0, LIMIT).replace(/\s+\S*$/, '') + '…' : r.text;
+const label = (t: string) => {
+  const th = themes[t.slice(1)];
+  return th ? (t[0] === '+' ? th.pos : th.neg) : t;
+};
+---
+
+<article>
+  <header class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+    <span class="font-semibold">{r.author ?? 'Покупець'}</span>
+    {r.verified && <span class="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">✓ Купив товар</span>}
+    {r.rating && (
+      <span class="tracking-tight text-amber-500" aria-label={`Оцінка ${r.rating} з 5`}>
+        {'★'.repeat(r.rating)}
+        <span class="text-zinc-300 dark:text-zinc-600">{'★'.repeat(5 - r.rating)}</span>
+      </span>
+    )}
+    <span class="text-zinc-400">
+      {r.date && <>{shortDate(r.date)} · </>}
+      <a href={r.url} target="_blank" rel="nofollow noopener" class="hover:text-zinc-700 hover:underline dark:hover:text-zinc-200">{shop}</a>
+    </span>
+  </header>
+  {text && <p class="mt-1.5 text-[15px] leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-300">{text}</p>}
+  {long && <a href={r.url} target="_blank" rel="nofollow noopener" class="mt-1 inline-block text-sm font-medium text-accent-600 hover:underline">Читати повністю на сайті {shop} →</a>}
+  {
+    r.themes.length > 0 && (
+      <ul class="mt-2 flex flex-wrap gap-1">
+        {r.themes.map((t) => (
+          <li class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-medium', t[0] === '+' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-700 dark:text-rose-400']}>{label(t)}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>

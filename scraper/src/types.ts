@@ -13,6 +13,20 @@ export interface RawOffer {
   attrs?: Record<string, string>;
   /** Текст опису / категорій — для витягу температур і т. ін. */
   text?: string;
+  /** Відгуки покупців зі сторінки товару */
+  reviews?: RawReview[];
+}
+
+/** Відгук покупця, як його віддав сайт магазину */
+export interface RawReview {
+  author?: string;
+  /** 1–5 */
+  rating?: number;
+  /** YYYY-MM-DD */
+  date?: string;
+  text: string;
+  /** Магазин позначив автора як покупця цього товару */
+  verified?: boolean;
 }
 
 export type Platform = 'woocommerce' | 'jsonld' | 'html' | 'feed';

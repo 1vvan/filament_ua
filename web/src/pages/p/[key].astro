@@ -2,8 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import Spool from '../../components/Spool';
 import PriceChart from '../../components/PriceChart';
+import Reviews from '../../components/Reviews.astro';
 import { loadCatalog } from '../../lib/data';
-import { TAG_LABELS, dateTime, uah, weight } from '../../lib/format';
+import { TAG_LABELS, dateTime, plural, uah, weight } from '../../lib/format';
 import type { Product, Shop } from '../../lib/types';
 
 export function getStaticPaths() {
@@ -47,6 +48,7 @@ const ld = {
   color: p.colorName ?? undefined,
   material: p.material,
   image: p.image ?? undefined,
+  aggregateRating: p.rating ? { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.reviews } : undefined,
   offers: {
     '@type': 'AggregateOffer',
     priceCurrency: 'UAH',
@@ -83,6 +85,12 @@ const ld = {
             <span class="text-zinc-500">{uah(p.minPricePerKg)} за кг</span>
             {p.priceDrop > 0 && <span class="rounded-md bg-emerald-500/10 px-2 py-0.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">−{uah(p.priceDrop)} за тиждень</span>}
           </div>
+          {p.reviews > 0 && (
+            <a href="#reviews" class="mt-2 inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white">
+              {p.rating && <span class="font-semibold text-amber-500">★ {p.rating.toFixed(1)}</span>}
+              {`${p.reviews} ${plural(p.reviews, 'відгук', 'відгуки', 'відгуків')}`}
+            </a>
+          )}
           {!p.inStock && <p class="mt-2 text-sm font-medium text-amber-600">Зараз немає в наявності в жодному магазині</p>}
         </div>
       </section>
@@ -126,6 +134,8 @@ const ld = {
         <h2 class="mb-4 text-lg font-bold">Історія мінімальної ціни</h2>
         <PriceChart client:visible productKey={p.key} shard={p.hs} />
       </section>
+
+      <Reviews p={p} shops={shops} />
     </div>
 
     <aside class="min-w-0 space-y-4 sm:space-y-6">

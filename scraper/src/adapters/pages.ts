@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { fetchText, mapLimit, sitemapUrls, BlockedError } from '../http.js';
 import type { RawOffer, ShopConfig } from '../types.js';
+import { extractReviews } from '../reviews.js';
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -257,7 +258,12 @@ export async function scrapePages(shop: ShopConfig, log: (m: string) => void): P
     if (blocked >= 3) return [];
     try {
       const html = await fetchText(u, { delayMs: shop.delayMs, queue: shop.rateGroup });
-      return extractPage(html, u, shop);
+      const offers = extractPage(html, u, shop);
+      if (offers.length) {
+        const reviews = extractReviews(html);
+        if (reviews.length) for (const o of offers) o.reviews = reviews;
+      }
+      return offers;
     } catch (e) {
       if (e instanceof BlockedError) blocked++;
       else failed++;

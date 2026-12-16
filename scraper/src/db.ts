@@ -63,6 +63,22 @@ export async function migrate(db: Client) {
         in_stock INTEGER NOT NULL,
         PRIMARY KEY (offer_id, day)
       )`,
+      `CREATE TABLE IF NOT EXISTS reviews (
+        id TEXT PRIMARY KEY,
+        shop_id TEXT NOT NULL,
+        page_url TEXT NOT NULL,
+        product_keys TEXT NOT NULL,  -- JSON: товари, до яких відгук стосується
+        brand TEXT,
+        material TEXT NOT NULL,
+        author TEXT,
+        rating INTEGER,
+        date TEXT,
+        text TEXT NOT NULL,
+        verified INTEGER NOT NULL DEFAULT 0,
+        first_seen TEXT NOT NULL,
+        last_seen TEXT NOT NULL
+      )`,
+      `CREATE INDEX IF NOT EXISTS reviews_bm ON reviews(brand, material)`,
       `CREATE TABLE IF NOT EXISTS runs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         started_at TEXT NOT NULL,

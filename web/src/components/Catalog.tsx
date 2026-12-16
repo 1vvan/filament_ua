@@ -3,12 +3,13 @@ import type { Catalog as CatalogData, Product } from '../lib/types';
 import { TAG_LABELS, dateTime, plural, uah, weight } from '../lib/format';
 import Spool from './Spool';
 
-type Sort = 'ppk' | 'price' | 'drop' | 'new' | 'shops';
+type Sort = 'ppk' | 'price' | 'drop' | 'new' | 'shops' | 'reviews';
 const SORTS: { id: Sort; label: string }[] = [
   { id: 'ppk', label: 'Ціна за кг' },
   { id: 'price', label: 'Ціна за котушку' },
   { id: 'drop', label: 'Найбільше подешевшало' },
   { id: 'shops', label: 'Більше магазинів' },
+  { id: 'reviews', label: 'Більше відгуків' },
   { id: 'new', label: 'Нові' },
 ];
 
@@ -133,6 +134,7 @@ export default function Catalog() {
       ppk: (a, b) => a.minPricePerKg - b.minPricePerKg,
       price: (a, b) => a.minPrice - b.minPrice,
       drop: (a, b) => b.priceDrop - a.priceDrop || a.minPricePerKg - b.minPricePerKg,
+      reviews: (a, b) => b.reviews - a.reviews || (b.rating ?? 0) - (a.rating ?? 0) || a.minPricePerKg - b.minPricePerKg,
       shops: (a, b) => b.shopsCount - a.shopsCount || a.minPricePerKg - b.minPricePerKg,
       new: (a, b) => b.firstSeen.localeCompare(a.firstSeen),
     };
@@ -396,6 +398,11 @@ function ProductCard({ p, shopNames }: { p: Product; shopNames: Map<string, stri
           </div>
           <div className="flex flex-col items-end gap-1 text-right">
             {p.priceDrop > 0 && <span className="rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">−{uah(p.priceDrop)}</span>}
+            {p.reviews > 0 && (
+              <span className="text-xs font-medium text-zinc-500" title={`${p.reviews} ${plural(p.reviews, 'відгук', 'відгуки', 'відгуків')}`}>
+                {p.rating ? <span className="text-amber-500">★ {p.rating.toFixed(1)}</span> : '💬'} ({p.reviews})
+              </span>
+            )}
             {p.shopsCount > 1 && (
               <span className="text-xs font-medium text-zinc-500">
                 {p.shopsCount} {plural(p.shopsCount, 'магазин', 'магазини', 'магазинів')}

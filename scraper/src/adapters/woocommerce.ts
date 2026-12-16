@@ -1,5 +1,6 @@
 import { fetchText } from '../http.js';
-import type { RawOffer, ShopConfig } from '../types.js';
+import type { RawOffer, RawReview, ShopConfig } from '../types.js';
+import { normalizeDate } from '../reviews.js';
 
 interface WcTerm { name: string; slug: string }
 interface WcProduct {
@@ -42,6 +43,29 @@ function variationUrl(p: WcProduct, v: { id: number; attributes: { name: string;
 
 const toUah = (amount: string, minor: number) => Number(amount) / 10 ** minor;
 
+interface WcReview { product_id: number; reviewer: string; review: string; rating: number; verified: boolean; date_created: string }
+
+/** Усі відгуки магазину одним списком (Store API) → за id товару */
+async function fetchReviews(base: string, shop: ShopConfig): Promise<Map<number, RawReview[]>> {
+  const byProduct = new Map<number, RawReview[]>();
+  for (let page = 1; page <= 20; page++) {
+    let list: WcReview[];
+    try {
+      list = JSON.parse(await fetchText(`${base}/wp-json/wc/store/v1/products/reviews?per_page=100&page=${page}`, { delayMs: shop.delayMs, accept: 'application/json' }));
+    } catch {
+      break; // відгуки — необов'язкові
+    }
+    if (!Array.isArray(list) || !list.length) break;
+    for (const r of list) {
+      const arr = byProduct.get(r.product_id) ?? [];
+      arr.push({ author: r.reviewer || undefined, rating: r.rating || undefined, date: normalizeDate(r.date_created), text: stripHtml(r.review), verified: r.verified || undefined });
+      byProduct.set(r.product_id, arr);
+    }
+    if (list.length < 100) break;
+  }
+  return byProduct;
+}
+
 /**
  * WooCommerce Store API (/wp-json/wc/store/v1/products) — публічний
  * структурований JSON. Варіативні товари розгортаємо по варіаціях.
@@ -50,6 +74,7 @@ export async function scrapeWooCommerce(shop: ShopConfig): Promise<RawOffer[]> {
   const base = shop.url.replace(/\/$/, '');
   const out: RawOffer[] = [];
   const variableParents: WcProduct[] = [];
+  const reviews = await fetchReviews(base, shop);
 
   for (let page = 1; page <= 50; page++) {
     const q = new URLSearchParams({ per_page: '100', page: String(page) });
@@ -79,6 +104,7 @@ export async function scrapeWooCommerce(shop: ShopConfig): Promise<RawOffer[]> {
         sku: p.sku || undefined,
         brand: p.brands?.[0]?.name,
         text,
+        reviews: reviews.get(p.id),
       };
 
       const varyingAttrs = (p.attributes ?? []).filter((a) => a.has_variations && a.terms.length > 1);
@@ -128,6 +154,7 @@ export async function scrapeWooCommerce(shop: ShopConfig): Promise<RawOffer[]> {
           sku: vp.sku || p.sku || undefined,
           attrs,
           text: [stripHtml(p.short_description), (p.categories ?? []).map((c) => c.name).join(', ')].join(' | '),
+          reviews: reviews.get(p.id),
         });
       } catch {
         /* пропускаємо окрему варіацію */

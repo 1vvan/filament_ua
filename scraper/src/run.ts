@@ -6,7 +6,8 @@ import { kyivDay, migrate, openDb } from './db.js';
 import { BlockedError, mapLimit } from './http.js';
 import { normalize } from './normalize/index.js';
 import { SHOPS } from './shops.js';
-import type { Offer, RawOffer, ShopConfig } from './types.js';
+import { isFakeReview, reviewId } from './reviews.js';
+import type { Offer, RawOffer, RawReview, ShopConfig } from './types.js';
 
 const only = (process.env.SHOPS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 const dryRun = process.argv.includes('--dry');
@@ -21,6 +22,33 @@ async function scrapeShop(shop: ShopConfig, log: (m: string) => void): Promise<R
     case 'feed':
       return scrapeFeed(shop);
   }
+}
+
+interface ReviewRow { id: string; r: RawReview; page: string; keys: Set<string>; brand: string | null; material: string }
+
+/**
+ * Відгуки зі сторінок магазину: прив'язка до товарів (productKey),
+ * відсів SEO-«відгуків» і шаблонів, що повторюються на багатьох сторінках.
+ */
+function collectReviews(shop: ShopConfig, pairs: [RawOffer, Offer][]): ReviewRow[] {
+  const byId = new Map<string, ReviewRow>();
+  const pagesByText = new Map<string, Set<string>>();
+  for (const [raw, o] of pairs) {
+    for (const r of raw.reviews ?? []) {
+      if (isFakeReview(r, { shopName: shop.name, description: raw.text })) continue;
+      const id = reviewId(shop.id, r);
+      const page = raw.url.replace(/[?#].*$/, '');
+      const row = byId.get(id) ?? { id, r, page, keys: new Set<string>(), brand: o.brand, material: o.material };
+      row.keys.add(o.productKey);
+      byId.set(id, row);
+      const t = r.text.toLowerCase().replace(/\s+/g, ' ').trim();
+      if (t) (pagesByText.get(t) ?? pagesByText.set(t, new Set()).get(t)!).add(page);
+    }
+  }
+  return [...byId.values()].filter((row) => {
+    const t = row.r.text.toLowerCase().replace(/\s+/g, ' ').trim();
+    return !t || (pagesByText.get(t)?.size ?? 0) <= 3;
+  });
 }
 
 /** Одна позиція на (магазин, productKey): лишаємо ту, що в наявності і дешевша */
@@ -72,10 +100,13 @@ async function main() {
       const t0 = Date.now();
       try {
         const raw = await scrapeShop(shop, log);
-        const offers = dedupe(raw.map((r) => normalize(r, shop)).filter((o): o is Offer => o !== null));
-        log(`сирих ${raw.length} → філаменту ${offers.length} (${((Date.now() - t0) / 1000).toFixed(0)} c)`);
-        stats[shop.id] = { raw: raw.length, offers: offers.length };
+        const pairs = raw.map((r) => [r, normalize(r, shop)] as const).filter((x): x is [RawOffer, Offer] => x[1] !== null);
+        const offers = dedupe(pairs.map(([, o]) => o));
+        const reviews = collectReviews(shop, pairs);
+        log(`сирих ${raw.length} → філаменту ${offers.length}, відгуків ${reviews.length} (${((Date.now() - t0) / 1000).toFixed(0)} c)`);
+        stats[shop.id] = { raw: raw.length, offers: offers.length, reviews: reviews.length };
         if (dryRun) {
+          for (const rv of reviews.slice(0, 3)) log(`  ★${rv.r.rating ?? '-'} ${rv.r.author ?? ''} ${rv.r.date ?? ''}: ${rv.r.text.slice(0, 100)}`);
           for (const o of offers.slice(0, 5)) log(`  ${o.material} ${o.tags.join('/')} | ${o.brand} | ${o.colorName} | ${o.weightG}г | ${o.price}₴ | ${o.title}`);
           return;
         }
@@ -105,6 +136,15 @@ async function main() {
             args: [o.id, day, o.price, o.inStock ? 1 : 0],
           },
         ]);
+        for (const rv of reviews)
+          stmts.push({
+            sql: `INSERT INTO reviews (id, shop_id, page_url, product_keys, brand, material, author, rating, date, text, verified, first_seen, last_seen)
+                  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+                  ON CONFLICT(id) DO UPDATE SET product_keys=excluded.product_keys, brand=excluded.brand, material=excluded.material,
+                    rating=excluded.rating, verified=excluded.verified, last_seen=excluded.last_seen`,
+            args: [rv.id, shop.id, rv.page, JSON.stringify([...rv.keys]), rv.brand, rv.material, rv.r.author?.slice(0, 80) ?? null,
+              rv.r.rating ?? null, rv.r.date ?? null, rv.r.text.slice(0, 2000), rv.r.verified ? 1 : 0, now, now],
+          });
         if (trustful) stmts.push({ sql: 'UPDATE offers SET active = 0 WHERE shop_id = ? AND last_seen < ?', args: [shop.id, now] });
         stmts.push({
           sql: `UPDATE shops SET status=?, note=?, last_run_at=?, last_ok_at=?, offers_count=? WHERE id=?`,

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { openDb, migrate, ROOT, kyivDay } from './db.js';
+import { analyzeReview, THEMES } from './reviews.js';
 
 const OUT = path.join(ROOT, 'web', 'public', 'data');
 export const HISTORY_SHARDS = 32;
@@ -74,6 +75,52 @@ async function main() {
     byKey.set(r.product_key, list);
   }
 
+  // ---- Відгуки ----
+  interface ReviewOut { id: string; shop: string; url: string; author: string | null; rating: number | null; date: string | null; text: string; verified: boolean; themes: string[] }
+  interface Stats { count: number; rated: number; avg: number | null; themes: Record<string, [number, number]> }
+  const emptyStats = (): Stats => ({ count: 0, rated: 0, avg: null, themes: {} });
+  const addTo = (st: Stats, rv: ReviewOut) => {
+    st.count++;
+    if (rv.rating) {
+      st.avg = ((st.avg ?? 0) * st.rated + rv.rating) / (st.rated + 1);
+      st.rated++;
+    }
+    for (const t of rv.themes) {
+      const [id, sign] = [t.slice(1), t[0]];
+      const c = (st.themes[id] ??= [0, 0]);
+      c[sign === '+' ? 0 : 1]++;
+    }
+  };
+  const reviewRows = (await db.execute('SELECT * FROM reviews ORDER BY COALESCE(date, first_seen) DESC')).rows;
+  const reviewsByKey = new Map<string, ReviewOut[]>();
+  const groupStats = new Map<string, Stats>();
+  const brandStats = new Map<string, Stats>();
+  const groupReviews = new Map<string, (ReviewOut & { keys: string[] })[]>();
+  for (const row of reviewRows) {
+    const text = String(row.text ?? '');
+    const rv: ReviewOut = {
+      id: String(row.id),
+      shop: String(row.shop_id),
+      url: String(row.page_url),
+      // лише ім'я, без прізвища
+      author: row.author ? String(row.author).split(/\s+/)[0].slice(0, 30) : null,
+      rating: row.rating == null ? null : Number(row.rating),
+      date: row.date ? String(row.date) : null,
+      text,
+      verified: !!row.verified,
+      themes: analyzeReview(text).map((h) => (h.sentiment === 'pos' ? '+' : '-') + h.theme),
+    };
+    const keys: string[] = JSON.parse(String(row.product_keys));
+    for (const k of keys) (reviewsByKey.get(k) ?? reviewsByKey.set(k, []).get(k)!).push(rv);
+    if (row.brand) {
+      const g = `${row.brand}|${row.material}`;
+      addTo(groupStats.get(g) ?? groupStats.set(g, emptyStats()).get(g)!, rv);
+      addTo(brandStats.get(String(row.brand)) ?? brandStats.set(String(row.brand), emptyStats()).get(String(row.brand))!, rv);
+      (groupReviews.get(g) ?? groupReviews.set(g, []).get(g)!).push({ ...rv, keys });
+    }
+  }
+  const roundStats = (st: Stats) => ({ ...st, avg: st.avg == null ? null : Math.round(st.avg * 10) / 10 });
+
   const products = [...byKey.entries()].map(([key, list]) => {
     list.sort((a, b) => b.in_stock - a.in_stock || a.price - b.price);
     const best = list[0];
@@ -107,6 +154,10 @@ async function main() {
       inStock: inStock.length > 0,
       shopsCount: new Set(list.map((o) => o.shop_id)).size,
       priceDrop: Number.isFinite(prevMin) && prevMin > minPrice ? prevMin - minPrice : 0,
+      ...(() => {
+        const rv = (reviewsByKey.get(key) ?? []).filter((r) => r.rating);
+        return rv.length ? { rating: Math.round((rv.reduce((s, r) => s + r.rating!, 0) / rv.length) * 10) / 10, reviews: reviewsByKey.get(key)!.length } : { rating: null, reviews: reviewsByKey.get(key)?.length ?? 0 };
+      })(),
       firstSeen: list.map((o) => o.first_seen).sort()[0],
       offers: list.map((o) => ({
         shop: o.shop_id,
@@ -124,6 +175,31 @@ async function main() {
   mkdirSync(path.join(OUT, 'history'), { recursive: true });
   const generatedAt = new Date().toISOString();
   writeFileSync(path.join(OUT, 'catalog.json'), JSON.stringify({ generatedAt, shops, products }));
+
+  // Відгуки: окремий файл (потрібен лише під час збірки сторінок товарів)
+  const productKeys = new Set(products.map((p) => p.key));
+  const informative = (r: ReviewOut) => r.themes.length * 2 + Math.min(r.text.length, 400) / 100;
+  writeFileSync(
+    path.join(OUT, 'reviews.json'),
+    JSON.stringify({
+      themes: Object.fromEntries(THEMES.map((t) => [t.id, { pos: t.pos, neg: t.neg }])),
+      byProduct: Object.fromEntries([...reviewsByKey].filter(([k]) => productKeys.has(k))),
+      groups: Object.fromEntries(
+        [...groupStats].map(([g, st]) => [
+          g,
+          {
+            ...roundStats(st),
+            // найзмістовніші відгуки про бренд+матеріал (для інших товарів цієї лінійки)
+            top: (groupReviews.get(g) ?? [])
+              .filter((r) => r.text.length >= 40)
+              .sort((a, b) => informative(b) - informative(a))
+              .slice(0, 12),
+          },
+        ]),
+      ),
+      brands: Object.fromEntries([...brandStats].map(([b, st]) => [b, roundStats(st)])),
+    }),
+  );
 
   // Історія: мінімальна ціна в наявності по днях (90 днів)
   const since = kyivDay(new Date(Date.now() - 90 * 864e5));
@@ -152,7 +228,7 @@ async function main() {
   };
   mkdirSync(path.join(ROOT, 'data'), { recursive: true });
   writeFileSync(path.join(ROOT, 'data', 'status.json'), JSON.stringify(status, null, 2) + '\n');
-  console.log(`Експортовано: ${products.length} товарів, ${rows.length} пропозицій, ${shops.length} магазинів`);
+  console.log(`Експортовано: ${products.length} товарів, ${rows.length} пропозицій, ${shops.length} магазинів, ${reviewRows.length} відгуків`);
 }
 
 main();
