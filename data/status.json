@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:18:51.913Z",
+  "generatedAt": "2026-12-17T20:51:19.177Z",
   "products": 1395,
   "offers": 1472,
   "shops": {
@@ -108,7 +108,7 @@
       "offers": 59
     },
     "ua3d": {
-      "status": "ok",
+      "status": "error",
       "offers": 624
     },
     "ukr3d": {
