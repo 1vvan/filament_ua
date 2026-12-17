@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T23:24:20.740Z",
+  "generatedAt": "2026-12-17T11:18:51.913Z",
   "products": 1395,
-  "offers": 1471,
+  "offers": 1472,
   "shops": {
     "3dprostir": {
       "status": "disabled",
@@ -53,7 +53,7 @@
     },
     "filamentshop": {
       "status": "ok",
-      "offers": 29
+      "offers": 30
     },
     "lbl": {
       "status": "disabled",
