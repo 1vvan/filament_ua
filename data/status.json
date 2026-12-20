@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-20T10:25:34.980Z",
-  "products": 1392,
-  "offers": 1469,
+  "generatedAt": "2026-12-20T20:18:54.340Z",
+  "products": 1393,
+  "offers": 1470,
   "shops": {
     "3dprostir": {
       "status": "disabled",
@@ -65,7 +65,7 @@
     },
     "monofilament": {
       "status": "ok",
-      "offers": 224
+      "offers": 225
     },
     "nytka": {
       "status": "disabled",
@@ -76,8 +76,8 @@
       "offers": 0
     },
     "polydream": {
-      "status": "ok",
-      "offers": 105
+      "status": "error",
+      "offers": 0
     },
     "royal3d": {
       "status": "error",
