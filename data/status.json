@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-19T10:22:19.517Z",
-  "products": 1394,
-  "offers": 1471,
+  "generatedAt": "2026-12-20T10:25:34.980Z",
+  "products": 1392,
+  "offers": 1469,
   "shops": {
     "3dprostir": {
       "status": "disabled",
@@ -108,8 +108,8 @@
       "offers": 59
     },
     "ua3d": {
-      "status": "error",
-      "offers": 624
+      "status": "ok",
+      "offers": 622
     },
     "ukr3d": {
       "status": "disabled",
