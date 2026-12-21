@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T20:18:54.340Z",
+  "generatedAt": "2026-12-21T12:05:19.702Z",
   "products": 1393,
   "offers": 1470,
   "shops": {
@@ -32,16 +32,16 @@
       "offers": 0
     },
     "3dplast": {
-      "status": "ok",
-      "offers": 74
+      "status": "error",
+      "offers": 0
     },
     "artline": {
       "status": "disabled",
       "offers": 0
     },
     "boze": {
-      "status": "ok",
-      "offers": 31
+      "status": "error",
+      "offers": 0
     },
     "brain": {
       "status": "disabled",
@@ -76,11 +76,11 @@
       "offers": 0
     },
     "polydream": {
-      "status": "error",
-      "offers": 0
+      "status": "ok",
+      "offers": 105
     },
     "royal3d": {
-      "status": "error",
+      "status": "ok",
       "offers": 100
     },
     "rozetka": {
@@ -108,7 +108,7 @@
       "offers": 59
     },
     "ua3d": {
-      "status": "ok",
+      "status": "error",
       "offers": 622
     },
     "ukr3d": {
