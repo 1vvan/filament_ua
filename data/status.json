@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T11:43:41.632Z",
-  "products": 1401,
-  "offers": 1478,
+  "generatedAt": "2026-12-23T21:35:57.006Z",
+  "products": 1400,
+  "offers": 1477,
   "shops": {
     "3dprostir": {
       "status": "disabled",
@@ -80,7 +80,7 @@
       "offers": 105
     },
     "royal3d": {
-      "status": "error",
+      "status": "ok",
       "offers": 100
     },
     "rozetka": {
@@ -121,7 +121,7 @@
     },
     "fainyi": {
       "status": "ok",
-      "offers": 4
+      "offers": 3
     }
   }
 }
