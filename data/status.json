@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T21:35:57.006Z",
-  "products": 1400,
-  "offers": 1477,
+  "generatedAt": "2026-12-24T11:42:15.530Z",
+  "products": 1403,
+  "offers": 1480,
   "shops": {
     "3dprostir": {
       "status": "disabled",
@@ -65,7 +65,7 @@
     },
     "monofilament": {
       "status": "ok",
-      "offers": 225
+      "offers": 224
     },
     "nytka": {
       "status": "disabled",
@@ -109,7 +109,7 @@
     },
     "ua3d": {
       "status": "ok",
-      "offers": 631
+      "offers": 635
     },
     "ukr3d": {
       "status": "disabled",
